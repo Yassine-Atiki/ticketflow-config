@@ -15,7 +15,7 @@ spring:
     open-in-view: false
 
   flyway:
-    enabled: false
+    enabled: true
 
   kafka:
     bootstrap-servers: localhost:9092
@@ -46,3 +46,10 @@ management:
     web:
       exposure:
         include: health,info
+
+event:
+  security:
+    issuer-uri: ${EVENT_JWT_ISSUER_URI:}
+    audience: ${EVENT_JWT_AUDIENCE:}
+    organizer-role: ${EVENT_JWT_ORGANIZER_ROLE:ORGANIZER}
+    admin-role: ${EVENT_JWT_ADMIN_ROLE:ADMIN}
