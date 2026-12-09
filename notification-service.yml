@@ -1,6 +1,38 @@
 server:
   port: 8088
 
+spring:
+  datasource:
+    url: ${NOTIFICATION_DB_URL:jdbc:postgresql://127.0.0.1:5433/notification_db}
+    username: ${NOTIFICATION_DB_USER}
+    password: ${NOTIFICATION_DB_PASSWORD}
+
+  flyway:
+    enabled: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-service-booking
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+notification:
+  booking-listener:
+    enabled: ${NOTIFICATION_BOOKING_LISTENER_ENABLED:false}
+  kafka:
+    booking-group-id: notification-service-booking
+    topics:
+      booking-confirmed: booking.confirmed
+
+springdoc:
+  swagger-ui:
+    enabled: true
+  api-docs:
+    enabled: true
+
 management:
   endpoints:
     web:
