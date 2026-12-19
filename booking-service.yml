@@ -1,4 +1,3 @@
-
 server:
   port: 8083
 
@@ -34,6 +33,19 @@ spring:
           issuer-uri: ${BOOKING_JWT_ISSUER_URI}
           audiences:
             - ${BOOKING_JWT_AUDIENCE}
+
+      client:
+        registration:
+          booking-m2m:
+            provider: keycloak-m2m
+            client-id: booking-service-m2m
+            client-secret: ${BOOKING_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_post
+
+        provider:
+          keycloak-m2m:
+            token-uri: ${BOOKING_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
 
   cloud:
     openfeign:
