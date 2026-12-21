@@ -21,11 +21,10 @@ spring:
     bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
-  # Temporaire : Kafka non encore intégré au code métier
-  autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        "[enable.idempotence]": true
 
 eureka:
   client:
@@ -49,7 +48,9 @@ management:
 
 event:
   security:
-    issuer-uri: ${EVENT_JWT_ISSUER_URI:}
-    audience: ${EVENT_JWT_AUDIENCE:}
+    issuer-uri: ${EVENT_JWT_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+    audience: ${EVENT_JWT_AUDIENCE:event-service}
     organizer-role: ${EVENT_JWT_ORGANIZER_ROLE:ORGANIZER}
     admin-role: ${EVENT_JWT_ADMIN_ROLE:ADMIN}
+    booking-client-id: ${EVENT_BOOKING_CLIENT_ID:booking-service-m2m}
+    booking-subject: ${EVENT_BOOKING_SUBJECT:}
