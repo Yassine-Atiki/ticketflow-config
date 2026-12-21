@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://127.0.0.1:5433/event_db
     username: event_user
-    password: event_dev
+    password: ${EVENT_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -52,5 +52,5 @@ event:
     audience: ${EVENT_JWT_AUDIENCE:event-service}
     organizer-role: ${EVENT_JWT_ORGANIZER_ROLE:ORGANIZER}
     admin-role: ${EVENT_JWT_ADMIN_ROLE:ADMIN}
-    booking-client-id: ${EVENT_BOOKING_CLIENT_ID:booking-service-m2m}
+    booking-client-id: ${EVENT_BOOKING_CLIENT_ID:}
     booking-subject: ${EVENT_BOOKING_SUBJECT:}
