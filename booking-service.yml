@@ -45,6 +45,16 @@ spring:
             scope:
               - event-api
 
+          booking-customer-m2m:
+            provider: keycloak
+            client-id: booking-service-m2m
+            client-secret: ${BOOKING_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - customer-api
+              - roles
+
         provider:
           keycloak:
             token-uri: ${BOOKING_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
