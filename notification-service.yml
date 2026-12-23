@@ -28,6 +28,15 @@ spring:
             scope:
               - customer-api
               - roles
+          notification-booking-m2m:
+            provider: keycloak
+            client-id: notification-service-m2m
+            client-secret: ${NOTIFICATION_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - booking-api
+              - roles
         provider:
           keycloak:
             token-uri: ${NOTIFICATION_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
@@ -36,6 +45,9 @@ spring:
       client:
         config:
           notificationCustomerClient:
+            connectTimeout: 1000
+            readTimeout: 2000
+          notificationBookingClient:
             connectTimeout: 1000
             readTimeout: 2000
 notification:
@@ -48,6 +60,9 @@ notification:
   customer:
     enabled: ${NOTIFICATION_CUSTOMER_ENABLED:false}
     base-url: ${NOTIFICATION_CUSTOMER_BASE_URL:http://localhost:8081}
+  booking:
+    enabled: ${NOTIFICATION_BOOKING_ENABLED:false}
+    base-url: ${NOTIFICATION_BOOKING_BASE_URL:http://localhost:8083}
   delivery:
     enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
     poll-delay-ms: 5000
