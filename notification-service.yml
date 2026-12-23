@@ -5,6 +5,11 @@ spring:
     url: ${NOTIFICATION_DB_URL:jdbc:postgresql://127.0.0.1:5433/notification_db}
     username: ${NOTIFICATION_DB_USER}
     password: ${NOTIFICATION_DB_PASSWORD}
+  # Intégrations M2M : le scope OAuth2 demandé au token endpoint est distinct de l'audience
+  # JWT exigée par chaque resource server. Écart Event à aligner avec Yassine et Oumaima :
+  # le client scope realm actuel expose l'audience "event-api" alors que le contrat validé
+  # cite l'audience JWT "event-service" ; aucun mapper Keycloak n'est modifié sans leur
+  # validation. Les trois intégrations restent désactivées par défaut.
   flyway:
     enabled: true
   kafka:
@@ -37,6 +42,15 @@ spring:
             scope:
               - booking-api
               - roles
+          notification-event-m2m:
+            provider: keycloak
+            client-id: notification-service-m2m
+            client-secret: ${NOTIFICATION_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - event-api
+              - roles
         provider:
           keycloak:
             token-uri: ${NOTIFICATION_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
@@ -48,6 +62,9 @@ spring:
             connectTimeout: 1000
             readTimeout: 2000
           notificationBookingClient:
+            connectTimeout: 1000
+            readTimeout: 2000
+          notificationEventClient:
             connectTimeout: 1000
             readTimeout: 2000
 notification:
@@ -63,6 +80,9 @@ notification:
   booking:
     enabled: ${NOTIFICATION_BOOKING_ENABLED:false}
     base-url: ${NOTIFICATION_BOOKING_BASE_URL:http://localhost:8083}
+  event:
+    enabled: ${NOTIFICATION_EVENT_ENABLED:false}
+    base-url: ${NOTIFICATION_EVENT_BASE_URL:http://localhost:8082}
   delivery:
     enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
     poll-delay-ms: 5000
