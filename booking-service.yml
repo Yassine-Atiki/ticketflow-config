@@ -81,6 +81,19 @@ booking:
     enabled: true
     delay: PT30S
 
+  kafka:
+    topics:
+      payment-succeeded: payment.succeeded
+      payment-succeeded-dlt: payment.succeeded-dlt
+      booking-confirmed: booking.confirmed
+      booking-created: booking.created
+      booking-expired: booking.expired
+      booking-cancelled: booking.cancelled
+    payment-group-id: booking-service
+    payment-retry:
+      backoff-ms: 1000
+      max-attempts: 2
+
 resilience4j:
   circuitbreaker:
     instances:
