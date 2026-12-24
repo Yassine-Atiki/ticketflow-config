@@ -14,6 +14,10 @@ spring:
     enabled: true
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
     consumer:
       group-id: notification-service-booking
       auto-offset-reset: earliest
@@ -68,12 +72,16 @@ spring:
             connectTimeout: 1000
             readTimeout: 2000
 notification:
+  event-updated:
+    enabled: ${NOTIFICATION_EVENT_UPDATED_ENABLED:false}
   booking-listener:
     enabled: ${NOTIFICATION_BOOKING_LISTENER_ENABLED:false}
   kafka:
     booking-group-id: notification-service-booking
+    group-id: notification-service-event-updated
     topics:
       booking-confirmed: booking.confirmed
+      event-updated: event.updated
   customer:
     enabled: ${NOTIFICATION_CUSTOMER_ENABLED:false}
     base-url: ${NOTIFICATION_CUSTOMER_BASE_URL:http://localhost:8081}
