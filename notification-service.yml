@@ -88,6 +88,9 @@ notification:
     poll-delay-ms: 5000
   reminders:
     enabled: ${NOTIFICATION_REMINDERS_ENABLED:false}
+    planning:
+      enabled: ${NOTIFICATION_REMINDERS_PLANNING_ENABLED:false}
+      poll-delay-ms: ${NOTIFICATION_REMINDERS_PLANNING_POLL_DELAY_MS:5000}
     poll-delay-ms: 5000
   changes:
     enabled: ${NOTIFICATION_CHANGES_ENABLED:false}
