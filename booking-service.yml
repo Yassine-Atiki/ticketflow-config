@@ -45,6 +45,16 @@ spring:
             scope:
               - event-api
 
+          booking-customer-m2m:
+            provider: keycloak
+            client-id: booking-service-m2m
+            client-secret: ${BOOKING_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - customer-api
+              - roles
+
         provider:
           keycloak:
             token-uri: ${BOOKING_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
@@ -80,6 +90,19 @@ booking:
   release-retry:
     enabled: true
     delay: PT30S
+
+  kafka:
+    topics:
+      payment-succeeded: payment.succeeded
+      payment-succeeded-dlt: payment.succeeded-dlt
+      booking-confirmed: booking.confirmed
+      booking-created: booking.created
+      booking-expired: booking.expired
+      booking-cancelled: booking.cancelled
+    payment-group-id: booking-service
+    payment-retry:
+      backoff-ms: 1000
+      max-attempts: 2
 
 resilience4j:
   circuitbreaker:
