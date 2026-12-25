@@ -74,14 +74,22 @@ spring:
 notification:
   event-updated:
     enabled: ${NOTIFICATION_EVENT_UPDATED_ENABLED:false}
+  # Contrat EventCancelled non encore publié par Event Service : rester désactivé
+  # tant que le schéma (payload.cancellationId) et le topic ne sont pas validés.
+  event-cancelled:
+    enabled: ${NOTIFICATION_EVENT_CANCELLED_ENABLED:false}
   booking-listener:
     enabled: ${NOTIFICATION_BOOKING_LISTENER_ENABLED:false}
   kafka:
     booking-group-id: notification-service-booking
     group-id: notification-service-event-updated
+    # Groupe distinct du consommateur EventCancelled : deux consommateurs d'un même
+    # groupe Kafka abonnés à des topics différents déclencheraient des rebalances.
+    event-cancelled-group-id: notification-service-event-cancelled
     topics:
       booking-confirmed: booking.confirmed
       event-updated: event.updated
+      event-cancelled: event.cancelled
   customer:
     enabled: ${NOTIFICATION_CUSTOMER_ENABLED:false}
     base-url: ${NOTIFICATION_CUSTOMER_BASE_URL:http://localhost:8081}
