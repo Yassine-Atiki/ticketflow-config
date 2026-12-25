@@ -5,10 +5,19 @@ spring:
     url: ${NOTIFICATION_DB_URL:jdbc:postgresql://127.0.0.1:5433/notification_db}
     username: ${NOTIFICATION_DB_USER}
     password: ${NOTIFICATION_DB_PASSWORD}
+  # Intégrations M2M : le scope OAuth2 demandé au token endpoint est distinct de l'audience
+  # JWT exigée par chaque resource server. Écart Event à aligner avec Yassine et Oumaima :
+  # le client scope realm actuel expose l'audience "event-api" alors que le contrat validé
+  # cite l'audience JWT "event-service" ; aucun mapper Keycloak n'est modifié sans leur
+  # validation. Les trois intégrations restent désactivées par défaut.
   flyway:
     enabled: true
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
     consumer:
       group-id: notification-service-booking
       auto-offset-reset: earliest
@@ -28,6 +37,24 @@ spring:
             scope:
               - customer-api
               - roles
+          notification-booking-m2m:
+            provider: keycloak
+            client-id: notification-service-m2m
+            client-secret: ${NOTIFICATION_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - booking-api
+              - roles
+          notification-event-m2m:
+            provider: keycloak
+            client-id: notification-service-m2m
+            client-secret: ${NOTIFICATION_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - event-api
+              - roles
         provider:
           keycloak:
             token-uri: ${NOTIFICATION_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
@@ -38,21 +65,48 @@ spring:
           notificationCustomerClient:
             connectTimeout: 1000
             readTimeout: 2000
+          notificationBookingClient:
+            connectTimeout: 1000
+            readTimeout: 2000
+          notificationEventClient:
+            connectTimeout: 1000
+            readTimeout: 2000
 notification:
+  event-updated:
+    enabled: ${NOTIFICATION_EVENT_UPDATED_ENABLED:false}
+  # Contrat EventCancelled non encore publié par Event Service : rester désactivé
+  # tant que le schéma (payload.cancellationId) et le topic ne sont pas validés.
+  event-cancelled:
+    enabled: ${NOTIFICATION_EVENT_CANCELLED_ENABLED:false}
   booking-listener:
     enabled: ${NOTIFICATION_BOOKING_LISTENER_ENABLED:false}
   kafka:
     booking-group-id: notification-service-booking
+    group-id: notification-service-event-updated
+    # Groupe distinct du consommateur EventCancelled : deux consommateurs d'un même
+    # groupe Kafka abonnés à des topics différents déclencheraient des rebalances.
+    event-cancelled-group-id: notification-service-event-cancelled
     topics:
       booking-confirmed: booking.confirmed
+      event-updated: event.updated
+      event-cancelled: event.cancelled
   customer:
     enabled: ${NOTIFICATION_CUSTOMER_ENABLED:false}
     base-url: ${NOTIFICATION_CUSTOMER_BASE_URL:http://localhost:8081}
+  booking:
+    enabled: ${NOTIFICATION_BOOKING_ENABLED:false}
+    base-url: ${NOTIFICATION_BOOKING_BASE_URL:http://localhost:8083}
+  event:
+    enabled: ${NOTIFICATION_EVENT_ENABLED:false}
+    base-url: ${NOTIFICATION_EVENT_BASE_URL:http://localhost:8082}
   delivery:
     enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
     poll-delay-ms: 5000
   reminders:
     enabled: ${NOTIFICATION_REMINDERS_ENABLED:false}
+    planning:
+      enabled: ${NOTIFICATION_REMINDERS_PLANNING_ENABLED:false}
+      poll-delay-ms: ${NOTIFICATION_REMINDERS_PLANNING_POLL_DELAY_MS:5000}
     poll-delay-ms: 5000
   changes:
     enabled: ${NOTIFICATION_CHANGES_ENABLED:false}
