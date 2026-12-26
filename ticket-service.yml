@@ -1,6 +1,6 @@
 
 server:
-  port: 8083
+  port: 8084
 
 spring:
   application:
@@ -35,6 +35,8 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 ticket:
+  verification:
+    max-attempts-per-minute: ${TICKET_VERIFICATION_MAX_ATTEMPTS_PER_MINUTE:60}
   security:
     audience: ${TICKET_JWT_AUDIENCE:ticket-service}
   outbox:
