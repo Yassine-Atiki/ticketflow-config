@@ -5,11 +5,11 @@ spring:
     url: ${NOTIFICATION_DB_URL:jdbc:postgresql://127.0.0.1:5433/notification_db}
     username: ${NOTIFICATION_DB_USER}
     password: ${NOTIFICATION_DB_PASSWORD}
-  # Intégrations M2M : le scope OAuth2 demandé au token endpoint est distinct de l'audience
-  # JWT exigée par chaque resource server. Écart Event à aligner avec Yassine et Oumaima :
-  # le client scope realm actuel expose l'audience "event-api" alors que le contrat validé
-  # cite l'audience JWT "event-service" ; aucun mapper Keycloak n'est modifié sans leur
-  # validation. Les trois intégrations restent désactivées par défaut.
+  # Intégrations M2M : les scopes OAuth2 et les audiences JWT sont distincts.
+  # booking-api  -> booking-service
+  # event-api    -> event-service
+  # customer-api -> customer-service
+  # Les intégrations restent désactivées par défaut.
   flyway:
     enabled: true
   kafka:
@@ -86,10 +86,16 @@ notification:
     # Groupe distinct du consommateur EventCancelled : deux consommateurs d'un même
     # groupe Kafka abonnés à des topics différents déclencheraient des rebalances.
     event-cancelled-group-id: notification-service-event-cancelled
+    retry:
+      backoff-ms: ${NOTIFICATION_KAFKA_BACKOFF_MS:3000}
+      max-retries: ${NOTIFICATION_KAFKA_MAX_RETRIES:3}
     topics:
       booking-confirmed: booking.confirmed
+      booking-confirmed-dlt: ${NOTIFICATION_BOOKING_CONFIRMED_DLT:${notification.kafka.topics.booking-confirmed}.DLT}
       event-updated: event.updated
+      event-updated-dlt: ${NOTIFICATION_EVENT_UPDATED_DLT:${notification.kafka.topics.event-updated}.DLT}
       event-cancelled: event.cancelled
+      event-cancelled-dlt: ${NOTIFICATION_EVENT_CANCELLED_DLT:${notification.kafka.topics.event-cancelled}.DLT}
   customer:
     enabled: ${NOTIFICATION_CUSTOMER_ENABLED:false}
     base-url: ${NOTIFICATION_CUSTOMER_BASE_URL:http://localhost:8081}
