@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://127.0.0.1:5433/event_db
     username: event_user
-    password: event_dev
+    password: ${EVENT_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -15,17 +15,16 @@ spring:
     open-in-view: false
 
   flyway:
-    enabled: false
+    enabled: true
 
   kafka:
     bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
-  # Temporaire : Kafka non encore intégré au code métier
-  autoconfigure:
-    exclude: org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        "[enable.idempotence]": true
 
 eureka:
   client:
@@ -46,3 +45,12 @@ management:
     web:
       exposure:
         include: health,info
+
+event:
+  security:
+    issuer-uri: ${EVENT_JWT_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+    audience: ${EVENT_JWT_AUDIENCE:event-service}
+    organizer-role: ${EVENT_JWT_ORGANIZER_ROLE:ORGANIZER}
+    admin-role: ${EVENT_JWT_ADMIN_ROLE:ADMIN}
+    booking-client-id: ${EVENT_BOOKING_CLIENT_ID:}
+    booking-subject: ${EVENT_BOOKING_SUBJECT:}

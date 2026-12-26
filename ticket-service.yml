@@ -17,6 +17,12 @@ spring:
     hibernate:
       ddl-auto: update
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${TICKET_JWT_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -29,6 +35,12 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 ticket:
+  security:
+    audience: ${TICKET_JWT_AUDIENCE:ticket-service}
+  outbox:
+    # Enable only after agreeing the topic and event contract with consumers.
+    enabled: ${TICKET_OUTBOX_ENABLED:false}
+    topic: ${TICKET_OUTBOX_TOPIC:}
   kafka:
     booking-confirmed-topic: booking.confirmed
 
