@@ -23,6 +23,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     producer:
+      acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
@@ -91,8 +92,18 @@ booking:
     enabled: true
     delay: PT30S
 
+  event-cancellation:
+    enabled: ${BOOKING_EVENT_CANCELLATION_ENABLED:false}
+    requested-topic: event.cancellation.requested
+    requested-dlt: event.cancellation.requested-dlt
+    completed-topic: booking.event-cancellation.completed
+    group-id: booking-service-event-cancellation
+    delay: PT10S
+    publisher-delay: PT5S
+
   kafka:
     topics:
+      payment-refund-requested: payment.refund.requested
       payment-succeeded: payment.succeeded
       payment-succeeded-dlt: payment.succeeded-dlt
       booking-confirmed: booking.confirmed
