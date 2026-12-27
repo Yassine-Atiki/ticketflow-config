@@ -12,6 +12,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${MCP_JWT_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+          jwk-set-uri: ${MCP_JWT_JWK_SET_URI:}
 
 eureka:
   client:
@@ -125,7 +126,7 @@ ticketflow:
         status:
           method: GET
           path: /api/v1/bookings/{id}
-          contract-confirmed: true
+          contract-confirmed: false
         cancel:
           method: POST
           path: /api/v1/bookings/{id}/cancel
@@ -135,7 +136,7 @@ ticketflow:
         mine:
           method: GET
           path: /api/v1/me/bookings
-          contract-confirmed: true
+          contract-confirmed: false
           query:
             status: status
             page: page
