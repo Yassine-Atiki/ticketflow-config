@@ -1,6 +1,6 @@
 
 server:
-  port: 8083
+  port: 8084
 
 spring:
   application:
@@ -9,13 +9,20 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/ticket_db
     username: ticket_user
-    password: ticket_dev
+    password: ${TICKET_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+
+  flyway:
+    default-schema: public
+    baseline-version: "0"
+    clean-disabled: true
+    placeholders:
+      ticket_runtime_role: ${spring.datasource.username}
 
   security:
     oauth2:
@@ -35,6 +42,10 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 ticket:
+  check-in:
+    enabled: ${TICKET_CHECK_IN_ENABLED:false}
+  verification:
+    max-attempts-per-minute: ${TICKET_VERIFICATION_MAX_ATTEMPTS_PER_MINUTE:60}
   security:
     audience: ${TICKET_JWT_AUDIENCE:ticket-service}
   outbox:
@@ -43,6 +54,7 @@ ticket:
     topic: ${TICKET_OUTBOX_TOPIC:}
   kafka:
     booking-confirmed-topic: booking.confirmed
+    booking-cancelled-topic: booking.cancelled
 
 management:
   endpoints:
