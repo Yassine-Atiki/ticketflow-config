@@ -17,6 +17,13 @@ spring:
     hibernate:
       ddl-auto: validate
 
+  flyway:
+    default-schema: public
+    baseline-version: "0"
+    clean-disabled: true
+    placeholders:
+      ticket_runtime_role: ${spring.datasource.username}
+
   security:
     oauth2:
       resourceserver:
@@ -47,6 +54,7 @@ ticket:
     topic: ${TICKET_OUTBOX_TOPIC:}
   kafka:
     booking-confirmed-topic: booking.confirmed
+    booking-cancelled-topic: booking.cancelled
 
 management:
   endpoints:
