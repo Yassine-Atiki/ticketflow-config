@@ -9,13 +9,13 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/ticket_db
     username: ticket_user
-    password: ticket_dev
+    password: ${TICKET_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
 
   security:
     oauth2:
@@ -35,6 +35,8 @@ spring:
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
 ticket:
+  check-in:
+    enabled: ${TICKET_CHECK_IN_ENABLED:false}
   verification:
     max-attempts-per-minute: ${TICKET_VERIFICATION_MAX_ATTEMPTS_PER_MINUTE:60}
   security:
