@@ -101,11 +101,23 @@ booking:
     delay: PT10S
     publisher-delay: PT5S
 
+  late-payment-refund:
+    enabled: ${BOOKING_LATE_PAYMENT_REFUND_ENABLED:false}
+    publisher-delay: ${BOOKING_LATE_PAYMENT_REFUND_PUBLISHER_DELAY:PT5S}
+
+  refund-result:
+    enabled: ${BOOKING_REFUND_RESULT_ENABLED:false}
+
   kafka:
+    refund-result-group-id: booking-service-refund-results
     topics:
       payment-refund-requested: payment.refund.requested
       payment-succeeded: payment.succeeded
       payment-succeeded-dlt: payment.succeeded-dlt
+      payment-refunded: payment.refunded
+      payment-refunded-dlt: payment.refunded-dlt
+      payment-refund-failed: payment.refund.failed
+      payment-refund-failed-dlt: payment.refund.failed-dlt
       booking-confirmed: booking.confirmed
       booking-created: booking.created
       booking-expired: booking.expired
