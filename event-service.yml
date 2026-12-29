@@ -54,3 +54,8 @@ event:
     admin-role: ${EVENT_JWT_ADMIN_ROLE:ADMIN}
     booking-client-id: ${EVENT_BOOKING_CLIENT_ID:}
     booking-subject: ${EVENT_BOOKING_SUBJECT:}
+    notification-client-id: ${EVENT_NOTIFICATION_CLIENT_ID:}
+    notification-subject: ${EVENT_NOTIFICATION_SUBJECT:}
+  kafka:
+    topics:
+      updated: ${EVENT_KAFKA_TOPIC_UPDATED:event.updated}
