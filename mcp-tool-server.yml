@@ -142,7 +142,10 @@ ticketflow:
             page: page
             size: size
     payment:
-      base-url: ${PAYMENT_SERVICE_URL:}
+      # Payment Service configuration still declares port 8082. Event already uses
+      # 8082 on the host, so the local Payment container is published on 8086.
+      # Override with PAYMENT_SERVICE_URL when Payment listens elsewhere.
+      base-url: ${PAYMENT_SERVICE_URL:http://localhost:8086}
       connect-timeout: 2s
       response-timeout: 5s
       idempotency-header: Idempotency-Key
