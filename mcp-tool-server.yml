@@ -142,7 +142,11 @@ ticketflow:
             page: page
             size: size
     payment:
-      base-url: ${PAYMENT_SERVICE_URL:}
+      # Host and IntelliJ default. Event keeps 8082. Payment still declares 8082 in
+      # payment-service.yml, so the current container is published on host 8086.
+      # Docker Compose overrides this with PAYMENT_SERVICE_URL. The proposed
+      # distinct Payment application port is 8086, pending Payment owner confirmation.
+      base-url: ${PAYMENT_SERVICE_URL:http://localhost:8086}
       connect-timeout: 2s
       response-timeout: 5s
       idempotency-header: Idempotency-Key
