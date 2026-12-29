@@ -47,6 +47,8 @@ management:
         include: health,info
 
 event:
+  cancellation:
+    enabled: ${EVENT_CANCELLATION_ENABLED:false}
   security:
     issuer-uri: ${EVENT_JWT_ISSUER_URI:http://localhost:8180/realms/ticketflow}
     audience: ${EVENT_JWT_AUDIENCE:event-service}
@@ -57,5 +59,13 @@ event:
     notification-client-id: ${EVENT_NOTIFICATION_CLIENT_ID:}
     notification-subject: ${EVENT_NOTIFICATION_SUBJECT:}
   kafka:
+    cancellation-group-id: ${EVENT_KAFKA_CANCELLATION_GROUP_ID:event-service-cancellation}
+    cancellation:
+      retry-delay-ms: ${EVENT_KAFKA_CANCELLATION_RETRY_DELAY_MS:3000}
+      max-retries: ${EVENT_KAFKA_CANCELLATION_MAX_RETRIES:3}
     topics:
       updated: ${EVENT_KAFKA_TOPIC_UPDATED:event.updated}
+      cancellation-requested: ${EVENT_KAFKA_TOPIC_CANCELLATION_REQUESTED:event.cancellation.requested}
+      booking-cancellation-completed: ${EVENT_KAFKA_TOPIC_BOOKING_CANCELLATION_COMPLETED:booking.event-cancellation.completed}
+      booking-cancellation-completed-dlt: ${EVENT_KAFKA_TOPIC_BOOKING_CANCELLATION_COMPLETED_DLT:booking.event-cancellation.completed.DLT}
+      cancelled: ${EVENT_KAFKA_TOPIC_CANCELLED:event.cancelled}
