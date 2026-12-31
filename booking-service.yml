@@ -23,6 +23,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     producer:
+      acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
 
@@ -44,6 +45,16 @@ spring:
             client-authentication-method: client_secret_basic
             scope:
               - event-api
+
+          booking-customer-m2m:
+            provider: keycloak
+            client-id: booking-service-m2m
+            client-secret: ${BOOKING_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - customer-api
+              - roles
 
         provider:
           keycloak:
@@ -71,6 +82,15 @@ booking:
   hold-duration: PT15M
   max-quantity-per-order: 10
 
+  security:
+    # Autorisation interne : lecture Payment et lecture Notification.
+    # Les valeurs sont non secrètes ; aucun secret client ne vit ici.
+    payment-client-id: payment-service-m2m
+    payment-audience: ${BOOKING_JWT_AUDIENCE:booking-service}
+    payment-scope: booking-api
+    notification-client-id: notification-service-m2m
+    notification-audience: ${BOOKING_JWT_AUDIENCE:booking-service}
+
   payment-listener:
     enabled: true
 
@@ -80,6 +100,41 @@ booking:
   release-retry:
     enabled: true
     delay: PT30S
+
+  event-cancellation:
+    enabled: ${BOOKING_EVENT_CANCELLATION_ENABLED:false}
+    requested-topic: event.cancellation.requested
+    requested-dlt: event.cancellation.requested-dlt
+    completed-topic: booking.event-cancellation.completed
+    group-id: booking-service-event-cancellation
+    delay: PT10S
+    publisher-delay: PT5S
+
+  late-payment-refund:
+    enabled: ${BOOKING_LATE_PAYMENT_REFUND_ENABLED:false}
+    publisher-delay: ${BOOKING_LATE_PAYMENT_REFUND_PUBLISHER_DELAY:PT5S}
+
+  refund-result:
+    enabled: ${BOOKING_REFUND_RESULT_ENABLED:false}
+
+  kafka:
+    refund-result-group-id: booking-service-refund-results
+    topics:
+      payment-refund-requested: payment.refund.requested
+      payment-succeeded: payment.succeeded
+      payment-succeeded-dlt: payment.succeeded-dlt
+      payment-refunded: payment.refunded
+      payment-refunded-dlt: payment.refunded-dlt
+      payment-refund-failed: payment.refund.failed
+      payment-refund-failed-dlt: payment.refund.failed-dlt
+      booking-confirmed: booking.confirmed
+      booking-created: booking.created
+      booking-expired: booking.expired
+      booking-cancelled: booking.cancelled
+    payment-group-id: booking-service
+    payment-retry:
+      backoff-ms: 1000
+      max-attempts: 2
 
 resilience4j:
   circuitbreaker:
