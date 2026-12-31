@@ -82,6 +82,15 @@ booking:
   hold-duration: PT15M
   max-quantity-per-order: 10
 
+  security:
+    # Autorisation interne : lecture Payment et lecture Notification.
+    # Les valeurs sont non secrètes ; aucun secret client ne vit ici.
+    payment-client-id: payment-service-m2m
+    payment-audience: ${BOOKING_JWT_AUDIENCE:booking-service}
+    payment-scope: booking-api
+    notification-client-id: notification-service-m2m
+    notification-audience: ${BOOKING_JWT_AUDIENCE:booking-service}
+
   payment-listener:
     enabled: true
 
