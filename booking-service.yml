@@ -163,3 +163,11 @@ resilience4j:
       customer-service:
         max-attempts: 3
         wait-duration: 500ms
+
+ticketflow:
+  feign:
+    circuit-breaker:
+      enabled: ${BOOKING_FEIGN_CIRCUIT_BREAKER_ENABLED:true}
+      window-size: 10
+      failure-threshold: 50
+      wait-seconds: 10
