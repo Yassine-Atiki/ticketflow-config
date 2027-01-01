@@ -136,4 +136,4 @@ ticketflow:
       enabled: ${NOTIFICATION_FEIGN_CIRCUIT_BREAKER_ENABLED:true}
       window-size: 10
       failure-threshold: 50
-      wait-seconds: 10
+      wait-seconds: 5
