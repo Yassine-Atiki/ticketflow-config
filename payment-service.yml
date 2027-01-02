@@ -6,18 +6,121 @@ spring:
     name: payment-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/payment_db
-    username: payment_user
-    password: payment_dev
+    url: ${PAYMENT_DB_URL:jdbc:postgresql://localhost:5433/payment_db}
+    username: ${PAYMENT_DB_USERNAME:payment_user}
+    password: ${PAYMENT_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: payment-service-refunds
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${PAYMENT_JWT_ISSUER_URI:http://localhost:8180/realms/ticketflow}
+      client:
+        registration:
+          payment-m2m:
+            provider: keycloak
+            client-id: ${PAYMENT_M2M_CLIENT_ID:payment-service-m2m}
+            client-secret: ${PAYMENT_M2M_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope: booking-api
+        provider:
+          keycloak:
+            token-uri: ${PAYMENT_M2M_TOKEN_URI:http://localhost:8180/realms/ticketflow/protocol/openid-connect/token}
+
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          booking-service:
+            connect-timeout: 1000
+            read-timeout: 2000
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+
+springdoc:
+  swagger-ui:
+    url: /openapi.yaml
+    disable-swagger-default-url: true
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info,refresh
+
+payment:
+  security:
+    audience: ${PAYMENT_JWT_AUDIENCE:payment-service}
+    jwk-set-uri: ${PAYMENT_JWT_JWK_SET_URI:}
+  booking:
+    base-url: ${BOOKING_SERVICE_URL:http://localhost:8083}
+    m2m:
+      enabled: true
+  simulation:
+    enabled: ${PAYMENT_SIMULATION_ENABLED:false}
+  manual-refund:
+    enabled: false
+  outbox-publisher:
+    enabled: true
+    delay: PT5S
+  refund-listener:
+    enabled: true
+  booking-listener:
+    enabled: true
+  kafka:
+    refund-group-id: payment-service-refunds
+    booking-group-id: payment-service-bookings
+    refund-retry:
+      backoff-ms: 1000
+      max-attempts: 2
+    topics:
+      payment-succeeded: payment.succeeded
+      payment-failed: payment.failed
+      payment-refund-requested: payment.refund.requested
+      payment-refund-requested-dlt: payment.refund.requested-dlt
+      payment-refunded: payment.refunded
+      payment-refund-failed: payment.refund.failed
+      booking-cancelled: booking.cancelled
+      booking-expired: booking.expired
+      booking-cancelled-dlt: booking.cancelled-dlt
+      booking-expired-dlt: booking.expired-dlt
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      booking-service:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
